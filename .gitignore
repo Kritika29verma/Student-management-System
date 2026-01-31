@@ -1,0 +1,17 @@
+# Compiled Java class files
+*.class
+
+# JDBC driver (users should download their own)
+lib/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# OS files
+.DS_Store
+Thumbs.db
