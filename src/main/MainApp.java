@@ -8,39 +8,22 @@ import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 
-/**
- * MainApp.java - Entry Point of the Application
- *
- * Provides a menu-driven console interface that allows the user to
- * perform CRUD operations on student records.
- *
- * Separation of Concerns:
- * - This class handles ONLY user interaction (input/output).
- * - All database logic is delegated to the DAO layer.
- * - Data is carried using the Student model.
- */
 public class MainApp {
 
-    // DAO reference (interface type for loose coupling)
-    private static final StudentDAO studentDAO = new StudentDAOImpl();
-
-    // Single Scanner instance for the entire application
-    private static final Scanner scanner = new Scanner(System.in);
-
-    // ==================== Main Method ====================
+    private static StudentDAO studentDAO = new StudentDAOImpl();
+    private static Scanner sc = new Scanner(System.in);
 
     public static void main(String[] args) {
 
-        System.out.println("=====================================================");
-        System.out.println("       STUDENT MANAGEMENT SYSTEM (Java + JDBC)       ");
-        System.out.println("=====================================================");
+        System.out.println("=============================================");
+        System.out.println("       STUDENT MANAGEMENT SYSTEM             ");
+        System.out.println("=============================================");
 
         boolean running = true;
 
-        // Menu loop - keeps running until user chooses to exit
         while (running) {
-            displayMenu();
-            int choice = getIntInput("Enter your choice: ");
+            showMenu();
+            int choice = readInt("Enter your choice: ");
 
             switch (choice) {
                 case 1:
@@ -56,284 +39,212 @@ public class MainApp {
                     deleteStudent();
                     break;
                 case 5:
-                    searchStudentById();
+                    searchStudent();
                     break;
                 case 6:
                     running = false;
-                    System.out.println("\nThank you for using Student Management System!");
-                    System.out.println("Goodbye!");
+                    System.out.println("\nExiting... Thank you!");
                     break;
                 default:
-                    System.out.println("\n[WARNING] Invalid choice! Please enter a number between 1 and 6.");
+                    System.out.println("Invalid choice. Try again.");
             }
         }
 
-        scanner.close();
+        sc.close();
     }
 
-    // ==================== Menu Display ====================
-
-    /**
-     * Prints the main menu options to the console.
-     */
-    private static void displayMenu() {
-        System.out.println("\n-----------------------------------------------------");
-        System.out.println("                    MAIN MENU                        ");
-        System.out.println("-----------------------------------------------------");
-        System.out.println("  1. Add Student");
-        System.out.println("  2. View All Students");
-        System.out.println("  3. Update Student");
-        System.out.println("  4. Delete Student");
-        System.out.println("  5. Search Student by ID");
-        System.out.println("  6. Exit");
-        System.out.println("-----------------------------------------------------");
+    private static void showMenu() {
+        System.out.println("\n---------- MENU ----------");
+        System.out.println("1. Add Student");
+        System.out.println("2. View All Students");
+        System.out.println("3. Update Student");
+        System.out.println("4. Delete Student");
+        System.out.println("5. Search Student by ID");
+        System.out.println("6. Exit");
+        System.out.println("--------------------------");
     }
 
-    // ==================== 1. Add Student ====================
-
-    /**
-     * Collects student details from the user and adds the student to the database.
-     */
+    // ---- Add Student ----
     private static void addStudent() {
-        System.out.println("\n--- Add New Student ---");
+        System.out.println("\n>> Add New Student");
 
-        String name   = getStringInput("Enter Name   : ");
-        String email  = getStringInput("Enter Email  : ");
-        String course = getStringInput("Enter Course : ");
-        int age       = getIntInput("Enter Age    : ");
+        String name = readString("Name   : ");
+        String email = readString("Email  : ");
+        String course = readString("Course : ");
+        int age = readInt("Age    : ");
 
-        // Validate age range
-        if (age < 1 || age > 150) {
-            System.out.println("[WARNING] Invalid age. Please enter an age between 1 and 150.");
+        if (age < 1 || age > 120) {
+            System.out.println("Invalid age! Must be between 1 and 120.");
             return;
         }
 
-        // Create Student object using parameterized constructor (without id)
         Student student = new Student(name, email, course, age);
 
-        // Delegate to DAO layer
         if (studentDAO.addStudent(student)) {
-            System.out.println("[SUCCESS] Student added successfully!");
+            System.out.println("Student added successfully!");
         } else {
-            System.out.println("[FAILURE] Could not add student. Please try again.");
+            System.out.println("Failed to add student.");
         }
     }
 
-    // ==================== 2. View All Students ====================
-
-    /**
-     * Retrieves and displays all students in a formatted table.
-     */
+    // ---- View All ----
     private static void viewAllStudents() {
-        System.out.println("\n--- All Students ---");
+        System.out.println("\n>> All Students");
 
-        List<Student> students = studentDAO.getAllStudents();
+        List<Student> list = studentDAO.getAllStudents();
 
-        if (students.isEmpty()) {
-            System.out.println("No students found in the database.");
+        if (list.isEmpty()) {
+            System.out.println("No students found.");
             return;
         }
 
-        // Print table header
-        printTableHeader();
-
-        // Print each student row (uses Student's toString method)
-        for (Student student : students) {
-            System.out.println(student);
+        printHeader();
+        for (Student s : list) {
+            System.out.println(s);
         }
+        printLine();
 
-        // Print table footer
-        printTableFooter();
-
-        System.out.println("Total students: " + students.size());
+        System.out.println("Total: " + list.size());
     }
 
-    // ==================== 3. Update Student ====================
-
-    /**
-     * Updates an existing student's details.
-     * First searches for the student by ID, then asks for new values.
-     */
+    // ---- Update ----
     private static void updateStudent() {
-        System.out.println("\n--- Update Student ---");
+        System.out.println("\n>> Update Student");
 
-        int id = getIntInput("Enter Student ID to update: ");
+        int id = readInt("Enter Student ID to update: ");
 
-        // First, check if the student exists
         Student existing = studentDAO.getStudentById(id);
         if (existing == null) {
-            System.out.println("[NOT FOUND] No student found with ID: " + id);
+            System.out.println("Student not found with ID: " + id);
             return;
         }
 
-        // Show current details
+        // show current info
         System.out.println("Current details:");
-        printTableHeader();
+        printHeader();
         System.out.println(existing);
-        printTableFooter();
+        printLine();
 
-        // Collect new details
-        System.out.println("\nEnter new details (press Enter to keep current value):");
+        System.out.println("Enter new details (leave blank to keep current):");
 
-        String name = getStringInputOptional("New Name   [" + existing.getName() + "]  : ");
-        String email = getStringInputOptional("New Email  [" + existing.getEmail() + "] : ");
-        String course = getStringInputOptional("New Course [" + existing.getCourse() + "]: ");
-        String ageStr = getStringInputOptional("New Age    [" + existing.getAge() + "]    : ");
+        String name = readOptional("New Name   [" + existing.getName() + "]: ");
+        String email = readOptional("New Email  [" + existing.getEmail() + "]: ");
+        String course = readOptional("New Course [" + existing.getCourse() + "]: ");
+        String ageInput = readOptional("New Age    [" + existing.getAge() + "]: ");
 
-        // Use new value if provided, otherwise keep old value
         if (!name.isEmpty()) existing.setName(name);
         if (!email.isEmpty()) existing.setEmail(email);
         if (!course.isEmpty()) existing.setCourse(course);
-        if (!ageStr.isEmpty()) {
+
+        if (!ageInput.isEmpty()) {
             try {
-                int newAge = Integer.parseInt(ageStr);
-                if (newAge < 1 || newAge > 150) {
-                    System.out.println("[WARNING] Invalid age. Keeping the old value.");
-                } else {
+                int newAge = Integer.parseInt(ageInput);
+                if (newAge >= 1 && newAge <= 120) {
                     existing.setAge(newAge);
+                } else {
+                    System.out.println("Invalid age, keeping old value.");
                 }
             } catch (NumberFormatException e) {
-                System.out.println("[WARNING] Invalid age input. Keeping the old value.");
+                System.out.println("Not a valid number, keeping old age.");
             }
         }
 
-        // Delegate to DAO layer
         if (studentDAO.updateStudent(existing)) {
-            System.out.println("[SUCCESS] Student updated successfully!");
+            System.out.println("Student updated successfully!");
         } else {
-            System.out.println("[FAILURE] Could not update student. Please try again.");
+            System.out.println("Failed to update student.");
         }
     }
 
-    // ==================== 4. Delete Student ====================
-
-    /**
-     * Deletes a student by their ID after confirmation.
-     */
+    // ---- Delete ----
     private static void deleteStudent() {
-        System.out.println("\n--- Delete Student ---");
+        System.out.println("\n>> Delete Student");
 
-        int id = getIntInput("Enter Student ID to delete: ");
+        int id = readInt("Enter Student ID to delete: ");
 
-        // First, check if the student exists
         Student existing = studentDAO.getStudentById(id);
         if (existing == null) {
-            System.out.println("[NOT FOUND] No student found with ID: " + id);
+            System.out.println("Student not found with ID: " + id);
             return;
         }
 
-        // Show the student to be deleted
-        System.out.println("Student to be deleted:");
-        printTableHeader();
+        // show who is being deleted
+        printHeader();
         System.out.println(existing);
-        printTableFooter();
+        printLine();
 
-        // Ask for confirmation
-        String confirm = getStringInput("Are you sure you want to delete? (yes/no): ");
+        String confirm = readString("Are you sure? (yes/no): ");
         if (!confirm.equalsIgnoreCase("yes")) {
-            System.out.println("Delete operation cancelled.");
+            System.out.println("Cancelled.");
             return;
         }
 
-        // Delegate to DAO layer
         if (studentDAO.deleteStudent(id)) {
-            System.out.println("[SUCCESS] Student deleted successfully!");
+            System.out.println("Student deleted successfully!");
         } else {
-            System.out.println("[FAILURE] Could not delete student. Please try again.");
+            System.out.println("Failed to delete student.");
         }
     }
 
-    // ==================== 5. Search Student by ID ====================
+    // ---- Search by ID ----
+    private static void searchStudent() {
+        System.out.println("\n>> Search Student");
 
-    /**
-     * Searches for a student by their ID and displays the result.
-     */
-    private static void searchStudentById() {
-        System.out.println("\n--- Search Student by ID ---");
-
-        int id = getIntInput("Enter Student ID: ");
-
+        int id = readInt("Enter Student ID: ");
         Student student = studentDAO.getStudentById(id);
 
         if (student != null) {
-            System.out.println("Student found:");
-            printTableHeader();
+            printHeader();
             System.out.println(student);
-            printTableFooter();
+            printLine();
         } else {
-            System.out.println("[NOT FOUND] No student found with ID: " + id);
+            System.out.println("No student found with ID: " + id);
         }
     }
 
-    // ==================== Input Helpers ====================
+    // ---------- helper methods for input ----------
 
-    /**
-     * Reads an integer from the console with input validation.
-     * Keeps asking until a valid integer is entered.
-     *
-     * @param prompt the message to display before reading input
-     * @return a valid integer entered by the user
-     */
-    private static int getIntInput(String prompt) {
+    private static int readInt(String prompt) {
         while (true) {
             try {
                 System.out.print(prompt);
-                int value = scanner.nextInt();
-                scanner.nextLine(); // consume the leftover newline character
-                return value;
+                int val = sc.nextInt();
+                sc.nextLine(); // consume newline
+                return val;
             } catch (InputMismatchException e) {
-                System.out.println("[WARNING] Please enter a valid number.");
-                scanner.nextLine(); // clear the invalid input from the buffer
+                System.out.println("Please enter a valid number.");
+                sc.nextLine();
             }
         }
     }
 
-    /**
-     * Reads a non-empty string from the console.
-     * Keeps asking until a non-empty value is entered.
-     *
-     * @param prompt the message to display before reading input
-     * @return a non-empty string entered by the user
-     */
-    private static String getStringInput(String prompt) {
+    private static String readString(String prompt) {
         while (true) {
             System.out.print(prompt);
-            String input = scanner.nextLine().trim();
+            String input = sc.nextLine().trim();
             if (!input.isEmpty()) {
                 return input;
             }
-            System.out.println("[WARNING] This field cannot be empty. Please try again.");
+            System.out.println("This field cannot be empty.");
         }
     }
 
-    /**
-     * Reads a string from the console that may be empty.
-     * Used for the update operation where pressing Enter keeps the current value.
-     *
-     * @param prompt the message to display before reading input
-     * @return the string entered (may be empty)
-     */
-    private static String getStringInputOptional(String prompt) {
+    // for update fields - allows empty input (means keep old value)
+    private static String readOptional(String prompt) {
         System.out.print(prompt);
-        return scanner.nextLine().trim();
+        return sc.nextLine().trim();
     }
 
-    // ==================== Table Formatting Helpers ====================
+    // ---------- table formatting ----------
 
-    /**
-     * Prints the header row of the student table.
-     */
-    private static void printTableHeader() {
-        System.out.println("+-------+----------------------+---------------------------+----------------------+------+");
+    private static void printHeader() {
+        printLine();
         System.out.printf("| %-5s | %-20s | %-25s | %-20s | %-4s |%n",
                 "ID", "NAME", "EMAIL", "COURSE", "AGE");
-        System.out.println("+-------+----------------------+---------------------------+----------------------+------+");
+        printLine();
     }
 
-    /**
-     * Prints the footer border of the student table.
-     */
-    private static void printTableFooter() {
+    private static void printLine() {
         System.out.println("+-------+----------------------+---------------------------+----------------------+------+");
     }
 }

@@ -1,19 +1,9 @@
--- ============================================================
--- Student Management System - Database Schema (PostgreSQL)
--- ============================================================
--- Run this script in PostgreSQL to set up the required database
--- and table before running the Java application.
--- ============================================================
-
--- Step 1: Create the database
--- Run this command separately in psql or pgAdmin:
+-- first create the database manually:
 -- CREATE DATABASE student_management_db;
 
--- Step 2: Connect to the database
--- In psql:  \c student_management_db
--- In pgAdmin: select student_management_db from the sidebar
+-- then connect to it and run the below queries
 
--- Step 3: Create the students table
+-- creating students table
 CREATE TABLE IF NOT EXISTS students (
     id      SERIAL          PRIMARY KEY,
     name    VARCHAR(100)    NOT NULL,
@@ -22,7 +12,7 @@ CREATE TABLE IF NOT EXISTS students (
     age     INT             NOT NULL
 );
 
--- Step 4: (Optional) Insert sample data for testing
+-- some sample data
 INSERT INTO students (name, email, course, age) VALUES
     ('Rahul Sharma',   'rahul.sharma@email.com',   'Computer Science', 21),
     ('Priya Patel',    'priya.patel@email.com',     'Mathematics',      22),

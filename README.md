@@ -1,242 +1,102 @@
 # Student Management System
 
-A clean, interview-ready Java console application that performs CRUD operations on student records using **Core Java + JDBC + PostgreSQL**.
+A simple console-based Java application to manage student records. Built using Core Java, JDBC, and PostgreSQL.
 
----
+## What it does
 
-## Project Overview
+- Add a new student
+- View all students
+- Update student details
+- Delete a student
+- Search student by ID
 
-This is a menu-driven console application that allows users to:
+All operations work through a menu in the terminal.
 
-- **Add** a new student
-- **View** all students
-- **Update** an existing student's details
-- **Delete** a student (with confirmation)
-- **Search** for a student by ID
+## Tech Stack
 
-The project demonstrates proper **OOP principles**, **DAO design pattern**, **JDBC with PreparedStatement**, and **clean separation of concerns**.
-
----
-
-## Technologies Used
-
-| Technology | Purpose                      |
-|------------|------------------------------|
-| Java (JDK) | Core programming language   |
-| JDBC       | Database connectivity        |
-| PostgreSQL | Relational database          |
-| PostgreSQL JDBC Driver | JDBC driver for PostgreSQL |
-
----
+- Java (JDK 8+)
+- JDBC for database connection
+- PostgreSQL as the database
+- PostgreSQL JDBC Driver
 
 ## Project Structure
 
 ```
-student-mngment-sys/
-├── sql/
-│   └── schema.sql              # SQL script to create database and table
-├── src/
-│   ├── model/
-│   │   └── Student.java        # POJO / Model class (Encapsulation)
-│   ├── dao/
-│   │   ├── StudentDAO.java     # DAO Interface (Abstraction)
-│   │   └── StudentDAOImpl.java # DAO Implementation (JDBC + SQL)
-│   ├── util/
-│   │   └── DBConnection.java   # Database connection utility
-│   └── main/
-│       └── MainApp.java        # Entry point with menu-driven UI
-└── README.md
+src/
+├── model/
+│   └── Student.java          -- student class (fields, getters, setters)
+├── dao/
+│   ├── StudentDAO.java       -- interface for DB operations
+│   └── StudentDAOImpl.java   -- actual JDBC queries
+├── util/
+│   └── DBConnection.java     -- handles DB connection
+└── main/
+    └── MainApp.java          -- main class with menu
+sql/
+└── schema.sql                -- table creation + sample data
 ```
 
----
+## Database Setup
 
-## How to Set Up the Database
-
-### 1. Install PostgreSQL
-Make sure PostgreSQL Server is installed and running on your machine.
-
-### 2. Create the Database
-Open **psql** (PostgreSQL command-line) or **pgAdmin** and run:
+1. Make sure PostgreSQL is installed and running
+2. Open psql or pgAdmin and create the database:
 
 ```sql
 CREATE DATABASE student_management_db;
 ```
 
-### 3. Run the SQL Script
-Connect to the newly created database, then execute the schema script:
+3. Connect to the database and run `sql/schema.sql`
+4. Open `src/util/DBConnection.java` and set your PostgreSQL username and password
 
-**Using psql:**
-```bash
-psql -U postgres -d student_management_db -f /path/to/student-mngment-sys/sql/schema.sql
+## How to Run
+
+1. Download the PostgreSQL JDBC driver from https://jdbc.postgresql.org/download/
+2. Open terminal in the `src` folder
+
+**Compile:**
+```
+javac -cp ".;path/to/postgresql.jar" model/Student.java dao/StudentDAO.java dao/StudentDAOImpl.java util/DBConnection.java main/MainApp.java
 ```
 
-**Using pgAdmin:**
-Open the Query Tool on `student_management_db` and copy-paste the contents of `sql/schema.sql`.
-
-### 4. Update Database Credentials
-Open `src/util/DBConnection.java` and update these values to match your PostgreSQL setup:
-
-```java
-private static final String URL = "jdbc:postgresql://localhost:5432/student_management_db";
-private static final String USERNAME = "postgres";   // your PostgreSQL username
-private static final String PASSWORD = "postgres";   // your PostgreSQL password
+**Run:**
+```
+java -cp ".;path/to/postgresql.jar" main.MainApp
 ```
 
----
+Replace `path/to/postgresql.jar` with the actual location of the jar file on your system.
 
-## How to Run the Project
-
-### Prerequisites
-- **JDK 8 or higher** installed
-- **PostgreSQL Server** installed and running
-- **PostgreSQL JDBC Driver** JAR file downloaded
-  - Download from: https://jdbc.postgresql.org/download/
-  - Download the latest `postgresql-x.x.x.jar` file
-
-### Step 1: Open a terminal / command prompt
-
-Navigate to the project's `src` folder:
-
-```cmd
-cd "C:\Users\DELL\Desktop\project web\student-mngment-sys\src"
-```
-
-### Step 2: Compile all Java files
-
-```cmd
-javac -cp ".;C:\path\to\postgresql-x.x.x.jar" model\Student.java dao\StudentDAO.java dao\StudentDAOImpl.java util\DBConnection.java main\MainApp.java
-```
-
-Replace `C:\path\to\postgresql-x.x.x.jar` with the actual path to your PostgreSQL JDBC driver JAR file.
-
-### Step 3: Run the application
-
-```cmd
-java -cp ".;C:\path\to\postgresql-x.x.x.jar" main.MainApp
-```
-
----
-
-## Sample Console Output
+## Sample Output
 
 ```
-=====================================================
-       STUDENT MANAGEMENT SYSTEM (Java + JDBC)
-=====================================================
+=============================================
+       STUDENT MANAGEMENT SYSTEM
+=============================================
 
------------------------------------------------------
-                    MAIN MENU
------------------------------------------------------
-  1. Add Student
-  2. View All Students
-  3. Update Student
-  4. Delete Student
-  5. Search Student by ID
-  6. Exit
------------------------------------------------------
-Enter your choice: 1
-
---- Add New Student ---
-Enter Name   : Rahul Sharma
-Enter Email  : rahul@email.com
-Enter Course : Computer Science
-Enter Age    : 21
-[SUCCESS] Student added successfully!
-
------------------------------------------------------
-                    MAIN MENU
------------------------------------------------------
-  1. Add Student
-  2. View All Students
-  3. Update Student
-  4. Delete Student
-  5. Search Student by ID
-  6. Exit
------------------------------------------------------
+---------- MENU ----------
+1. Add Student
+2. View All Students
+3. Update Student
+4. Delete Student
+5. Search Student by ID
+6. Exit
+--------------------------
 Enter your choice: 2
 
---- All Students ---
+>> All Students
 +-------+----------------------+---------------------------+----------------------+------+
 | ID    | NAME                 | EMAIL                     | COURSE               | AGE  |
 +-------+----------------------+---------------------------+----------------------+------+
-| 1     | Rahul Sharma         | rahul@email.com           | Computer Science     | 21   |
-| 2     | Priya Patel          | priya@email.com           | Mathematics          | 22   |
+| 1     | Rahul Sharma         | rahul.sharma@email.com    | Computer Science     | 21   |
+| 2     | Priya Patel          | priya.patel@email.com     | Mathematics          | 22   |
+| 3     | Amit Kumar           | amit.kumar@email.com      | Physics              | 20   |
 +-------+----------------------+---------------------------+----------------------+------+
-Total students: 2
-
------------------------------------------------------
-                    MAIN MENU
------------------------------------------------------
-  1. Add Student
-  2. View All Students
-  3. Update Student
-  4. Delete Student
-  5. Search Student by ID
-  6. Exit
------------------------------------------------------
-Enter your choice: 5
-
---- Search Student by ID ---
-Enter Student ID: 1
-Student found:
-+-------+----------------------+---------------------------+----------------------+------+
-| ID    | NAME                 | EMAIL                     | COURSE               | AGE  |
-+-------+----------------------+---------------------------+----------------------+------+
-| 1     | Rahul Sharma         | rahul@email.com           | Computer Science     | 21   |
-+-------+----------------------+---------------------------+----------------------+------+
-
------------------------------------------------------
-                    MAIN MENU
------------------------------------------------------
-  1. Add Student
-  2. View All Students
-  3. Update Student
-  4. Delete Student
-  5. Search Student by ID
-  6. Exit
------------------------------------------------------
-Enter your choice: 6
-
-Thank you for using Student Management System!
-Goodbye!
+Total: 3
 ```
 
----
+## Things I learned while building this
 
-## OOP Principles Demonstrated
-
-| Principle       | Where Applied                                      |
-|-----------------|----------------------------------------------------|
-| Encapsulation   | `Student.java` - private fields with getters/setters |
-| Abstraction     | `StudentDAO.java` - interface hiding implementation  |
-| Polymorphism    | `StudentDAOImpl.java` implements `StudentDAO`        |
-| Loose Coupling  | `MainApp.java` uses interface type `StudentDAO`      |
-
----
-
-## Error Handling
-
-- **SQL exceptions**: caught and displayed with descriptive messages in the DAO layer
-- **Invalid user input**: handled using `InputMismatchException` and empty-string checks
-- **Database connection failures**: caught in `DBConnection.java` with driver-not-found guidance
-- **Age validation**: restricted to the range 1-150
-
----
-
-## Key Interview Talking Points
-
-1. **Why PreparedStatement instead of Statement?**
-   - Prevents SQL injection attacks
-   - Better performance for repeated queries (pre-compiled)
-
-2. **Why use the DAO pattern?**
-   - Separates database logic from business/UI logic
-   - Makes it easy to switch databases without changing other layers
-
-3. **Why try-with-resources?**
-   - Automatically closes Connection, PreparedStatement, and ResultSet
-   - Prevents resource leaks even if an exception occurs
-
-4. **Why interface + implementation?**
-   - Enables polymorphism and loose coupling
-   - Makes testing easier (can create mock implementations)
+- How JDBC connects Java to a database
+- Why PreparedStatement is better than Statement (prevents SQL injection)
+- How the DAO pattern separates database code from the rest of the app
+- try-with-resources for auto-closing connections
+- Handling bad user input with InputMismatchException
